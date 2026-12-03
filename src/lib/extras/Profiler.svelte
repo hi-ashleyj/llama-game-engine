@@ -28,9 +28,31 @@
 
 </script>
 
-<div class="absolute top-0 left-0 w-max h-max flex flex-col gap-2 p-2 z-999">
-    <span>FPS: <span class="font-bold">{fps}</span></span>
-    <span>Frame Time: <span class="font-bold">{frameTime}</span></span>
-    <span>Render Time: <span class="font-bold">{frameTime}</span></span>
-    <span>Budget: <span class="font-bold">{budget * 100}%</span></span>
+<div class="-llama-profiler--">
+    <span>FPS: <span class="-llama-bold--">{fps}</span></span>
+    <span>Frame Time: <span class="-llama-bold--">{frameTime}</span></span>
+    <span>Render Time: <span class="-llama-bold--">{frameTime}</span></span>
+    <span>Budget: <span class="-llama-bold--">{budget * 100}%</span></span>
 </div>
+
+<style>
+    .-llama-profiler-- {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: max-content;
+        height: max-content;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.5rem;
+        z-index: 999;
+        color: white;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .-llama-bold-- {
+        font-weight: bold;
+    }
+
+</style>
