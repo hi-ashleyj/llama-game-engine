@@ -2,7 +2,7 @@
   "name": "@hi-ashleyj/llama",
   "description": "A (Very Incomplete) 2D Canvas Game Engine powered by Svelte",
   "cli": "dist/cli/index.js",
-  "version": "0.17.0-dev.4",
+  "version": "0.17.0-dev.5",
   "type": "module",
   "scripts": {
     "dev": "vite dev",
@@ -55,6 +55,11 @@
       "types": "./dist/audio.d.ts",
       "svelte": "./dist/audio.js",
       "import": "./dist/audio.js"
+    },
+    "./extras": {
+      "types": "./dist/extras.d.ts",
+      "svelte": "./dist/extras.js",
+      "import": "./dist/extras.js"
     },
     "./keyboard": {
       "types": "./dist/keyboard.d.ts",

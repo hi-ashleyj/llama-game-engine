@@ -72,7 +72,6 @@
         return on("draw", () => {
             if (!invalidated) return;
             if (ctx === null) return;
-            console.log("Frame!");
             ctx.clearRect(0, 0, width, height);
             ctx.imageSmoothingEnabled = scaling === "smooth";
             ctx.globalAlpha = 1;

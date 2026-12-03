@@ -1,0 +1,1 @@
+export { default as Profiler } from "./extras/Profiler.svelte";
