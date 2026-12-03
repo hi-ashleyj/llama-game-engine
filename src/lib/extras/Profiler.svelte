@@ -19,8 +19,8 @@
 
         const un2 = game.on("after", ({ delta }) => {
             const smoothing = 1.0 - Math.exp(-frameTime / 0.4);
-            frameTime = (delta - frameTime) * smoothing;
-            renderTime = ((performance.now().valueOf() - before!) - renderTime) * smoothing;
+            frameTime += (delta - frameTime) * smoothing;
+            renderTime += ((performance.now().valueOf() - before!) - renderTime) * smoothing;
         })
 
         return () => { un1(); un2(); };
