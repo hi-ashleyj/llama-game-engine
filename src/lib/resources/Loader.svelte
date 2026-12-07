@@ -2,26 +2,26 @@
 
     import { onMount } from 'svelte';
     import { SvelteSet } from 'svelte/reactivity';
-    import { type Collect } from './collect.svelte.js';
+    import { type CollectedProps } from './collect.svelte.js';
 
     interface Props {
         children?: import('svelte').Snippet;
         placeholder?: import('svelte').Snippet<[ number, number, number ]>;
-        resources: ReturnType<Collect>[];
+        resources: CollectedProps;
     }
 
     let { children, placeholder, resources }: Props = $props();
 
     const loaded = new SvelteSet<string>();
-    let preload: { [K: string]: string[] }[] = $state([]);
+    let preload: { [K: string]: string[] } = $state({});
     
-    let count = $derived(preload.reduce((k, it) => k + Object.values(it).reduce((p, v) => p + v.length, 0), 0));
+    let count = $derived(Object.values(preload).reduce((p, v) => p + v.length, 0));
 
     let percentage = $derived(loaded.size / count);
     let ready = $derived(loaded.size >= count);
 
     onMount(() => {
-        preload = resources.map(it => it._loader());
+        preload = resources._loader();
     })
 
 </script>
@@ -35,18 +35,16 @@
 {/if}
 
 <div class="-llama-asset-pool--">
-    {#each preload as batch, i}
-        {#if "image" in batch}
-            {#each batch.image as url (url)}
-                <img src={url} onload={() => loaded.add(url) } alt="A Game Asset" bind:this={null, (el) => resources[i].push(url, el ? el : null)} />
-            {/each}
-        {/if}
-        {#if "audio" in batch}
-            {#each batch.audio as url (url)}
-                <audio src={url} muted preload="auto" oncanplaythrough={() => loaded.add(url)} bind:this={null, (el) => resources[i].push(url, el ? url : null)}></audio>
-            {/each}
-        {/if}
-    {/each}
+    {#if "image" in preload}
+        {#each preload.image as url (url)}
+            <img src={url} onload={() => loaded.add(url) } alt="A Game Asset" bind:this={null, (el) => resources.push(url, el ? el : null)} />
+        {/each}
+    {/if}
+    {#if "audio" in preload}
+        {#each preload.audio as url (url)}
+            <audio src={url} muted preload="auto" oncanplaythrough={() => loaded.add(url)} bind:this={null, (el) => resources.push(url, el ? url : null)}></audio>
+        {/each}
+    {/if}
 </div>
 
 <style>
