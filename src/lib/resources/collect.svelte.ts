@@ -8,10 +8,13 @@ export const ASSET_TYPES = {
     audio: "audio"
 } as const satisfies { [K in keyof AssetTypes]: K };
 
-export type Loader<T extends keyof AssetTypes = keyof AssetTypes, K extends { [X: string]: any } = { [X: string]: any }> = ((asset: keyof K) => AssetTypes[T]) & { _loader: (fetch: (url: string) => AssetTypes[T]) => { load: string[] }, _type: T };
-export type Collect = <T extends { [K: string]: Loader }>(assets: T) => (<K extends keyof T>(list: K) => T[K]) & { _loader: () => { [K: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void };
+export type LoaderProps<T extends keyof AssetTypes> = { _loader: (fetch: (url: string) => AssetTypes[T]) => { load: string[] }, _type: T };
+export type Loader<T extends keyof AssetTypes = keyof AssetTypes, K extends { [X: string]: any } = { [X: string]: any }> = ((asset: keyof K) => AssetTypes[T]) & LoaderProps<T>;
+export type CollectedProps = { _loader: () => { [X: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void }
 
-export const collect: Collect = (assets) => {
+type CollectList = Record<string, LoaderProps<keyof AssetTypes>>;
+
+export const collect = <T extends CollectList>(assets: T): (<K extends keyof T>(key: K) => T[K]) & CollectedProps => {
     const list = new Map<string, AssetTypes[keyof AssetTypes]>();
 
     const fetch = <T extends keyof AssetTypes = keyof AssetTypes>(type: T, url: string): AssetTypes[T] => {
@@ -32,7 +35,7 @@ export const collect: Collect = (assets) => {
         }
     }
 
-    return Object.assign(<T extends keyof typeof assets>(req: T) => assets[req], {
+    return Object.assign(<K extends keyof T>(req: K) => assets[req], {
         _loader: () => {
             const answers = Object.values(assets).map(it => ({ ...it._loader((url) => fetch(it._type, url)), type: it._type } ));
             const grouped = Object.groupBy(answers, (it) => it.type);
@@ -42,5 +45,5 @@ export const collect: Collect = (assets) => {
             if (asset === null) list.delete(url);
             else list.set(url, asset);
         }
-    } satisfies Pick<ReturnType<Collect>, keyof ReturnType<Collect>>);
+    } satisfies CollectedProps);
 }
