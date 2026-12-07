@@ -12,9 +12,7 @@ export type LoaderProps<T extends keyof AssetTypes> = { _loader: (fetch: (url: s
 export type Loader<T extends keyof AssetTypes = keyof AssetTypes, K extends { [X: string]: any } = { [X: string]: any }> = ((asset: keyof K) => AssetTypes[T]) & LoaderProps<T>;
 export type CollectedProps = { _loader: () => { [X: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void }
 
-type CollectList = Record<string, LoaderProps<keyof AssetTypes>>;
-
-export const collect = <T extends CollectList>(assets: T): CollectedProps => {
+export const collect = (assets: LoaderProps<keyof AssetTypes>[]): CollectedProps => {
     const list = new Map<string, AssetTypes[keyof AssetTypes]>();
 
     const fetch = <T extends keyof AssetTypes = keyof AssetTypes>(type: T, url: string): AssetTypes[T] => {
@@ -37,7 +35,7 @@ export const collect = <T extends CollectList>(assets: T): CollectedProps => {
 
     return {
         _loader: () => {
-            const answers = Object.values(assets).map(it => ({ ...it._loader((url) => fetch(it._type, url)), type: it._type } ));
+            const answers = assets.map(it => ({ ...it._loader((url) => fetch(it._type, url)), type: it._type } ));
             const grouped = Object.groupBy(answers, (it) => it.type);
             return Object.fromEntries(Object.entries(grouped).map(([ k, v ]) => [ k, [ ...new Set(...v.map(it => it.load).flat()) ] ]));
         },
