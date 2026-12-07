@@ -1,4 +1,4 @@
-import type { Loader } from "./collect.svelte.js";
+import type { Loader, Fetch } from "./collect.svelte.js";
 
 export type ImageAssetList = { [K: string]: string | [ string, number, number ] | [ string, number, number, number, number ] };
 export type ImagePositionList<T extends ImageAssetList> = { [K in keyof T as T[K] extends string ? never : K]: { x?: number, y?: number, w: number, h: number }}
@@ -18,14 +18,14 @@ const offset = (relative: "TL" | "BR" | "C", gimme: "TL" | "BR" | "C") => {
 
 export const setupImages: ImageInstantiate = (assets, relative = "TL") => {
     const preloads = new Set<string>();
-    let fetch: (asset: string) => HTMLImageElement;
+    let fetch: Fetch;
 
     const lookup = (key: keyof typeof assets) => {
         if (!fetch) throw new Error("Not Initialised");
         const info = assets[key];
-        if (typeof info === "string") return fetch(info);
+        if (typeof info === "string") return fetch("image", info);
         const [ str ] = info;
-        return fetch(str);
+        return fetch("image", str);
     }
 
     const out: ImageInstance<typeof assets> = Object.assign(lookup, {

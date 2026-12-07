@@ -1,4 +1,4 @@
-import type { Loader } from "./collect.svelte.js";
+import type { Loader, Fetch } from "./collect.svelte.js";
 
 export type AudioAssetList = { [K: string]: string };
 export type AudioInstance<T extends AudioAssetList> = Loader<"audio", T> & {
@@ -9,12 +9,12 @@ export type AudioInstantiate = <T extends AudioAssetList>(param: T) => AudioInst
 
 export const setupAudio: AudioInstantiate = (assets) => {
     const preloads = new Set<string>();
-    let fetch: (asset: string) => string;
+    let fetch: Fetch;
 
     const lookup = (key: keyof typeof assets) => {
         if (!fetch) throw new Error("Not Initialised");
         const info = assets[key];
-        return fetch(info);
+        return fetch("audio", info);
     }
 
     const out: AudioInstance<typeof assets> = Object.assign(lookup, {
