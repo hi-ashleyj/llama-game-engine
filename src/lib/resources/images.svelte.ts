@@ -7,7 +7,7 @@ export type ImageInstance<T extends ImageAssetList> = Loader<"image", T> & {
     preload: (...list: (keyof T)[]) => void,
 }
 
-export type ImageInstantiate = <T extends ImageAssetList>(param: T, relative: "TL" | "BR" | "C") => ImageInstance<T>;
+export type ImageInstantiate = <T extends ImageAssetList>(param: T, relative?: "TL" | "BR" | "C") => ImageInstance<T>;
 
 const offset = (relative: "TL" | "BR" | "C", gimme: "TL" | "BR" | "C") => {
     if (relative === gimme) return 0;
@@ -16,7 +16,7 @@ const offset = (relative: "TL" | "BR" | "C", gimme: "TL" | "BR" | "C") => {
     return tasty - original;
 }
 
-export const setupImages: ImageInstantiate = (assets, relative) => {
+export const setupImages: ImageInstantiate = (assets, relative = "TL") => {
     const preloads = new Set<string>();
     let fetch: (asset: string) => HTMLImageElement;
 

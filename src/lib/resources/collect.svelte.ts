@@ -9,7 +9,7 @@ export const ASSET_TYPES = {
 } as const satisfies { [K in keyof AssetTypes]: K };
 
 export type Loader<T extends keyof AssetTypes = keyof AssetTypes, K extends { [X: string]: any } = { [X: string]: any }> = ((asset: keyof K) => AssetTypes[T]) & { _loader: (fetch: (url: string) => AssetTypes[T]) => { load: string[] }, _type: T };
-export type Collect = <T extends { [K in string]: Loader }> (assets: T) => (<K extends keyof T>(list: K) => T[K]) & { _loader: () => { [K: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void };
+export type Collect = <T extends { [K: string]: Loader }>(assets: T) => (<K extends keyof T>(list: K) => T[K]) & { _loader: () => { [K: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void };
 
 export const collect: Collect = (assets) => {
     const list = new Map<string, AssetTypes[keyof AssetTypes]>();
