@@ -99,7 +99,7 @@ export const scenes: ModuleInitialiser<SceneContext> = () => {
             if (from === null) from = "" + scene;
         },
         touch: (scene) => {
-            if (to !== from && scene === from) from = "" + scene;
+            from = "" + scene;
         },
         get from() {
             return from;
