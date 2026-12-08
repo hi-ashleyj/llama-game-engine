@@ -1,13 +1,14 @@
 import type { AvailableModules } from "../index.js";
 import { createContext } from 'svelte';
 
+export type EventCallback = (info: { delta: number, time: number }) => any | void
 export type CurrentModules = (keyof Llama.Modules extends never ? keyof AvailableModules : keyof Llama.Modules extends keyof AvailableModules ? keyof Llama.Modules : never);
 export interface RequiredModules {
     size: () => [ number, number ],
     font: () => string | undefined,
     root: () => HTMLDivElement | undefined,
 
-    on: (type: "frame" | "before" | "after", callback: (info: { delta: number, time: number }) => any | void) => () => any | void,
+    on: (type: "frame" | "before" | "after", callback: EventCallback) => () => any | void,
     get: <T extends CurrentModules>(plugin: T) => AvailableModules[T];
 }
 

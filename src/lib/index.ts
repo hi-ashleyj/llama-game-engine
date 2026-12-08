@@ -5,10 +5,20 @@ export { default as Canvas } from "./core/Canvas.svelte";
 export { setupCanvas, useCanvas, useInvalidate, useProps, type CanvasContext, type LayerUpdater } from "./core/layer-context.svelte.js";
 export { setupDrawable, useDrawable, type DrawableAssign, type DrawFunction, type DrawChildren } from "./core/drawable.js";
 
+import { getGame, type RequiredModules, type EventCallback } from "./core/game.js";
+import { onMount } from "svelte";
+export { getGame };
+
+export const onUpdate = (callback: EventCallback) => {
+    const game = getGame();
+    onMount(() => {
+        return game.on("frame", callback);
+    })
+}
+
 // DRAWABLES
 export * as Draw from "./primitives.js";
 
-import type { RequiredModules } from "./core/game.js";
 import type { Timers } from "./timers/context.svelte.js";
 import type { Keyboard } from "./keyboard/context.svelte.js";
 import type { Mouse } from "./mouse/context.svelte.js";
