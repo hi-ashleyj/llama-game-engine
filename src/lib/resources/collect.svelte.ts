@@ -12,7 +12,7 @@ export type Fetch = <T extends keyof AssetTypes = keyof AssetTypes>(type: T, url
 
 export type LoaderProps<T extends keyof AssetTypes> = { _loader: (fetch: Fetch) => { load: string[] }, _type: T };
 export type Loader<T extends keyof AssetTypes = keyof AssetTypes, K extends { [X: string]: any } = { [X: string]: any }> = ((asset: keyof K) => AssetTypes[T]) & LoaderProps<T>;
-export type CollectedProps = { _loader: () => { [X: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void }
+export type CollectedProps = { _meta: () => { [X: string]: string[] }, push: (url: string, asset: AssetTypes[keyof AssetTypes] | null) => void }
 
 export const collect = (assets: { [K in keyof AssetTypes]: LoaderProps<K> }[keyof AssetTypes][] ): CollectedProps => {
     const list = new Map<string, AssetTypes[keyof AssetTypes]>();
@@ -36,7 +36,7 @@ export const collect = (assets: { [K in keyof AssetTypes]: LoaderProps<K> }[keyo
     }) as Fetch;
 
     return {
-        _loader: () => {
+        _meta: () => {
             const answers = assets.map(it => ({ ...it._loader(fetch), type: it._type } ));
             const grouped = Object.groupBy(answers, (it) => it.type);
             return Object.fromEntries(Object.entries(grouped).map(([ k, v ]) => [ k, [ ...new Set(...v.map(it => it.load).flat()) ] ]));

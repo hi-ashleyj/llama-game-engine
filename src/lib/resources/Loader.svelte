@@ -13,16 +13,16 @@
     let { children, placeholder, resources }: Props = $props();
 
     const loaded = new SvelteSet<string>();
-    let preload: { [K: string]: string[] } = $state({});
+    let metadata: { [K: string]: string[] } = $state({});
     
-    let count = $derived(Object.values(preload).reduce((p, v) => p + v.length, 0));
+    let count = $derived(Object.values(metadata).reduce((p, v) => p + v.length, 0));
 
     let percentage = $derived(loaded.size / count);
     let ready = $derived(loaded.size >= count);
 
     onMount(() => {
-        preload = resources._loader();
-    })
+        metadata = resources._meta();
+    });
 
 </script>
 
@@ -35,13 +35,13 @@
 {/if}
 
 <div class="-llama-asset-pool--">
-    {#if "image" in preload}
-        {#each preload.image as url (url)}
+    {#if "image" in metadata}
+        {#each metadata.image as url (url)}
             <img src={url} onload={() => loaded.add(url) } alt="A Game Asset" bind:this={null, (el) => resources.push(url, el ? el : null)} />
         {/each}
     {/if}
-    {#if "audio" in preload}
-        {#each preload.audio as url (url)}
+    {#if "audio" in metadata}
+        {#each metadata.audio as url (url)}
             <audio src={url} muted preload="auto" oncanplaythrough={() => loaded.add(url)} bind:this={null, (el) => resources.push(url, el ? url : null)}></audio>
         {/each}
     {/if}
