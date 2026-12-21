@@ -3,8 +3,7 @@ import type { Loader, Fetch } from "./collect.svelte.js";
 export type ImageAssetList = { [K: string]: string | [ string, number, number ] | [ string, number, number, number, number ] };
 export type ImagePositionList<T extends ImageAssetList> = { [K in keyof T as T[K] extends string ? never : K]: { x?: number, y?: number, w: number, h: number }}
 export type ImageInstance<T extends ImageAssetList> = Loader<"image", T> & { 
-    position: <X extends keyof ImagePositionList<T> = keyof ImagePositionList<T>>(name: X) => ImagePositionList<T>[X], 
-    preload: (...list: (keyof T)[]) => void,
+    position: <X extends keyof ImagePositionList<T> = keyof ImagePositionList<T>>(name: X) => ImagePositionList<T>[X],
 }
 
 export type ImageInstantiate = <T extends ImageAssetList>(param: T, relative?: "TL" | "BR" | "C") => ImageInstance<T>;
@@ -17,7 +16,6 @@ const offset = (relative: "TL" | "BR" | "C", gimme: "TL" | "BR" | "C") => {
 }
 
 export const setupImages: ImageInstantiate = (assets, relative = "TL") => {
-    const preloads = new Set<string>();
     let fetch: Fetch;
 
     const lookup = (key: keyof typeof assets) => {
@@ -30,16 +28,10 @@ export const setupImages: ImageInstantiate = (assets, relative = "TL") => {
 
     const out: ImageInstance<typeof assets> = Object.assign(lookup, {
         _type: "image",
-        _loader: (fetcher) => {
+        _go: (fetcher) => {
             fetch = fetcher;
-            return { load: [ ...preloads ] };
-        },
-        preload: (...list) => {
-            for (let image of list) {
-                const info = assets[image];
-                const url = (typeof info === "string") ? info : info[0];
-                preloads.add(url);
-            }
+            const wayyyy = Object.values(assets).map(it => (typeof it === "string") ? it : it[0]);
+            return { all: wayyyy };
         },
         position: (name, gimme: "TL" | "BR" | "C" = "TL") => {
             const info = assets[name];
@@ -53,6 +45,9 @@ export const setupImages: ImageInstantiate = (assets, relative = "TL") => {
                 w,
                 h
             };
+        },
+        use: (...keys) => {
+            return keys.map(it => assets[it]).map(it => (typeof it === "string") ? it : it[0]);
         }
     } satisfies Pick<ImageInstance<typeof assets>, keyof ImageInstance<typeof assets>>)
 

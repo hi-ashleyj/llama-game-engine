@@ -75,6 +75,7 @@ export type SceneLayerComponent = Component<SceneLayerProps>;
 export type SceneLayerExports = {
     SCENE: Llama.Scene,
     LAYER: Llama.LayerKey,
+    RESOURCES: string[],
     default: SceneLayerComponent
 }
 
@@ -87,7 +88,6 @@ export type SceneContext = {
 
 const [ getter, setter ] = createContext<SceneContext>();
 
-// TODO: 
 export const useScenes = getter;
 export const scenes: ModuleInitialiser<SceneContext> = () => {
     let from: Llama.Scene | null = $state(null);

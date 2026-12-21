@@ -8,6 +8,7 @@
         children?: import('svelte').Snippet;
         placeholder?: import('svelte').Snippet<[ number, number, number ]>;
         resources: CollectedProps;
+        required?: string[];
     }
 
     let { children, placeholder, resources }: Props = $props();

@@ -14,7 +14,7 @@
         definitions: SceneInformation,
         scenes: SceneLayerExports[],
         transitions: SceneTransitionList,
-        children?: Snippet<[ Snippet<[ Llama.LayerKey, number ]>, Snippet<[ number ]> ]>,
+        children?: Snippet<[ Snippet<[ Llama.LayerKey, number ]>, Snippet<[ number ]>, string[] ]>,
     }
 
     let { children, initial, scenes, transitions, definitions }: Props = $props();
@@ -29,6 +29,8 @@
     let length = $derived(active?.duration ?? 0);
     let percentage = $derived(length ? countdown / length : 0);
     let loading = $state(false);
+
+    let required: string[] = $state([]);
 
     onMount(() => {
         context.changeScene(initial);
@@ -83,4 +85,4 @@
     </Layer>
 {/snippet}
 
-{@render children?.(layer, transition)}
+{@render children?.(layer, transition, required)}

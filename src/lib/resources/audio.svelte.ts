@@ -1,14 +1,11 @@
 import type { Loader, Fetch } from "./collect.svelte.js";
 
 export type AudioAssetList = { [K: string]: string };
-export type AudioInstance<T extends AudioAssetList> = Loader<"audio", T> & {
-    preload: (...list: (keyof T)[]) => void,
-}
+export type AudioInstance<T extends AudioAssetList> = Loader<"audio", T>;
 
 export type AudioInstantiate = <T extends AudioAssetList>(param: T) => AudioInstance<T>;
 
 export const setupAudio: AudioInstantiate = (assets) => {
-    const preloads = new Set<string>();
     let fetch: Fetch;
 
     const lookup = (key: keyof typeof assets) => {
@@ -19,15 +16,13 @@ export const setupAudio: AudioInstantiate = (assets) => {
 
     const out: AudioInstance<typeof assets> = Object.assign(lookup, {
         _type: "audio",
-        _loader: (fetcher) => {
+        _go: (fetcher) => {
             fetch = fetcher;
-            return { load: [ ...preloads ] };
+            const wayyyy = Object.values(assets);
+            return { all: wayyyy };
         },
-        preload: (...list) => {
-            for (let file of list) {
-                const url = assets[file];
-                preloads.add(url);
-            }
+        use: (...keys) => {
+            return keys.map(it => assets[it]);
         }
     } satisfies Pick<AudioInstance<typeof assets>, keyof AudioInstance<typeof assets>>)
 
